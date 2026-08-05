@@ -491,6 +491,7 @@ function renderNav() {
         <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
           <a href="#catalog" class="transition hover:text-white">Catalog</a>
           <a href="#filters" class="transition hover:text-white">Filters</a>
+          <a href="admin.html" class="transition hover:text-purple-300">Admin</a>
           <a href="dashboard.html" class="transition hover:text-white">Dashboard</a>
           <a href="#contact" class="transition hover:text-white">Contact</a>
         </nav>
@@ -507,6 +508,7 @@ function renderNav() {
         <div class="flex flex-col gap-3 text-sm font-medium text-slate-300">
           <a href="#catalog" class="transition hover:text-white">Catalog</a>
           <a href="#filters" class="transition hover:text-white">Filters</a>
+          <a href="admin.html" class="transition hover:text-purple-300">Admin</a>
           <a href="dashboard.html" class="transition hover:text-white">Dashboard</a>
           <a href="#contact" class="transition hover:text-white">Contact</a>
           ${mobileAuthButtons}

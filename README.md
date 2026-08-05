@@ -19,6 +19,10 @@ V-Rent is a premium self-drive vehicle rental application with a static frontend
 
 ### Frontend
 - Open `frontend/index.html` in a browser.
+- Admin portal: open `frontend/admin.html`.
+- The demo admin credentials are:
+  - username: `admin`
+  - password: `admin123`
 
 ### Backend
 - Build from the `backend/` directory using CMake.
