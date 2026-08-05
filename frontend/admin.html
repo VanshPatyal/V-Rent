@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="V-Rent Admin Dashboard - Manage vehicles, bookings, users, and analytics." />
+    <title>V-Rent | Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              darkBg: '#060816',
+              cardBg: '#111827',
+              accentBlue: '#60a5fa',
+              accentPurple: '#8b5cf6',
+              glass: 'rgba(17, 24, 39, 0.75)',
+              glassBorder: 'rgba(255, 255, 255, 0.08)'
+            },
+            boxShadow: {
+              soft: '0 20px 45px -18px rgba(96, 165, 250, 0.35)',
+              glass: '0 8px 32px 0 rgba(0, 0, 0, 0.4)'
+            }
+          }
+        }
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Glassmorphism core */
+      .glass {
+        background: rgba(17, 24, 39, 0.65);
+        backdrop-filter: blur(20px) saturate(1.4);
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glass-strong {
+        background: rgba(6, 8, 22, 0.85);
+        backdrop-filter: blur(24px) saturate(1.6);
+        -webkit-backdrop-filter: blur(24px) saturate(1.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .glass-card {
+        background: rgba(17, 24, 39, 0.55);
+        backdrop-filter: blur(16px) saturate(1.3);
+        -webkit-backdrop-filter: blur(16px) saturate(1.3);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      
+      /* Sidebar */
+      .sidebar-link {
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .sidebar-link::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 0;
+        background: linear-gradient(to bottom, #60a5fa, #8b5cf6);
+        border-radius: 0 4px 4px 0;
+        transition: height 0.3s ease;
+      }
+      .sidebar-link.active::before {
+        height: 60%;
+      }
+      .sidebar-link.active {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15), rgba(139, 92, 246, 0.08));
+        color: white;
+      }
+      .sidebar-link:hover:not(.active) {
+        background: rgba(255,255,255,0.03);
+      }
+      
+      /* Stat cards */
+      .stat-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px -12px rgba(96, 165, 250, 0.25);
+      }
+      
+      /* Auth inputs */
+      .auth-input {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        transition: all 0.3s ease;
+      }
+      .auth-input:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+      }
+      
+      /* Section transitions */
+      .admin-section {
+        animation: fadeInUp 0.5s ease forwards;
+      }
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      /* Scrollbar */
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(96, 165, 250, 0.3); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(96, 165, 250, 0.5); }
+      
+      /* Tables */
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .admin-table th {
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: #64748b;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .admin-table td {
+        padding: 12px 16px;
+        font-size: 14px;
+        color: #e2e8f0;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+      }
+      .admin-table tr:hover td {
+        background: rgba(96, 165, 250, 0.03);
+      }
+      
+      /* Modal */
+      .modal-overlay {
+        transition: opacity 0.3s ease;
+      }
+      .modal-content {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal-content.show {
+        transform: scale(1);
+        opacity: 1;
+      }
+      
+      /* Badge pulse */
+      .badge-pulse {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      
+      /* Mobile sidebar */
+      @media (max-width: 1023px) {
+        #sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #sidebar.open {
+          transform: translateX(0);
+        }
+      }
+      
+      /* Chart containers */
+      .chart-container {
+        position: relative;
+        height: 260px;
+        width: 100%;
+      }
+      
+      /* Status badges */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .status-available {
+        background: rgba(52, 211, 153, 0.12);
+        color: #34d399;
+        border: 1px solid rgba(52, 211, 153, 0.2);
+      }
+      .status-rented {
+        background: rgba(251, 191, 36, 0.12);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.2);
+      }
+      .status-limited {
+        background: rgba(248, 113, 113, 0.12);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.2);
+      }
+      .status-priority {
+        background: rgba(96, 165, 250, 0.12);
+        color: #60a5fa;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-darkBg text-slate-100 antialiased overflow-x-hidden">
+    <!-- ===== ADMIN AUTH ===== -->
+    <div id="authContainer" class="fixed inset-0 z-50 flex items-center justify-center bg-darkBg px-4">
+      <div class="relative w-full max-w-md">
+        <!-- Background blurs -->
+        <div class="pointer-events-none absolute -inset-20">
+          <div class="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-purple-500/20 blur-[100px]"></div>
+          <div class="absolute bottom-0 right-0 h-56 w-56 rounded-full bg-blue-500/15 blur-[80px]"></div>
+        </div>
+        
+        <div class="relative glass-strong rounded-[2rem] p-8 shadow-2xl">
+          <div class="mb-6 text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-blue-400 text-xl font-black text-white shadow-lg shadow-purple-500/30 mb-3">
+              A
+            </div>
+            <h1 class="text-2xl font-bold text-white">V-RENT ADMIN</h1>
+            <p class="mt-1 text-sm text-slate-400">Dashboard Authentication</p>
+          </div>
+
+          <form id="adminLoginForm" class="space-y-4">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Admin Username</label>
+              <input id="adminUsername" type="text" required value="admin" placeholder="Admin username" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" />
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Password</label>
+              <input id="adminPassword" type="password" required placeholder="••••••••" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" />
+            </div>
+            <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-purple-500 to-blue-400 py-3 font-semibold text-white shadow-lg shadow-purple-500/30 transition hover:opacity-90">
+              Access Dashboard
+            </button>
+            <p id="adminLoginError" class="text-center text-sm text-rose-400 hidden"></p>
+          </form>
+
+          <div class="mt-6 text-center">
+            <a href="index.html" class="text-sm text-slate-500 hover:text-slate-300 transition">
+              &larr; Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN DASHBOARD ===== -->
+    <div id="dashboardContainer" class="hidden min-h-screen">
+      <!-- Background gradient -->
+      <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-0 left-1/3 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[150px]"></div>
+        <div class="absolute bottom-0 right-1/3 w-[400px] h-[400px] bg-blue-500/8 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-400/5 rounded-full blur-[180px]"></div>
+      </div>
+
+      <!-- Sidebar Overlay -->
+      <div id="sidebarOverlay" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+      <!-- ===== SIDEBAR ===== -->
+      <aside id="sidebar" class="fixed left-0 top-0 z-40 h-screen w-[280px] glass-strong shadow-2xl flex flex-col overflow-hidden">
+        <!-- Logo -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+          <a href="#section-dashboard" class="flex items-center gap-3" onclick="navigateTo('dashboard')">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-blue-400 text-lg font-black text-white shadow-lg shadow-purple-500/30">A</div>
+            <div>
+              <p class="text-base font-semibold tracking-[0.2em] text-white">V-RENT</p>
+              <p class="text-[10px] uppercase tracking-[0.3em] text-slate-500">Admin Panel</p>
+            </div>
+          </a>
+          <button onclick="toggleSidebar()" class="lg:hidden rounded-full border border-white/10 p-1.5 text-slate-400 hover:text-white transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          <div class="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-slate-600">Main Menu</div>
+          
+          <button onclick="navigateTo('dashboard')" class="sidebar-link active w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="dashboard">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400 text-base">📊</span>
+            Dashboard
+          </button>
+          
+          <button onclick="navigateTo('vehicles')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="vehicles">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400 text-base">🚗</span>
+            Vehicles
+            <span id="vehicleCountBadge" class="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-500/20 px-1.5 text-[10px] font-semibold text-blue-300">0</span>
+          </button>
+          
+          <button onclick="navigateTo('bookings')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="bookings">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400 text-base">📋</span>
+            Bookings
+            <span id="bookingCountBadge" class="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-cyan-500/20 px-1.5 text-[10px] font-semibold text-cyan-300">0</span>
+          </button>
+          
+          <button onclick="navigateTo('users')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="users">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 text-base">👥</span>
+            Users
+            <span id="userCountBadge" class="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-semibold text-emerald-300">0</span>
+          </button>
+          
+          <button onclick="navigateTo('waitlist')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="waitlist">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 text-base">⏳</span>
+            Waitlist
+          </button>
+          
+          <button onclick="navigateTo('reviews')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="reviews">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 text-base">⭐</span>
+            Reviews
+          </button>
+          
+          <button onclick="navigateTo('revenue')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="revenue">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-yellow-500/15 text-yellow-400 text-base">💰</span>
+            Revenue
+          </button>
+          
+          <button onclick="navigateTo('analytics')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="analytics">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 text-base">📈</span>
+            Analytics
+          </button>
+
+          <div class="my-4 border-t border-white/10"></div>
+
+          <button onclick="navigateTo('notifications')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="notifications">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400 text-base">🔔</span>
+            Notifications
+            <span id="adminNotifCount" class="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500/20 px-1.5 text-[10px] font-semibold text-rose-300 hidden">0</span>
+          </button>
+          
+          <button onclick="navigateTo('settings')" class="sidebar-link w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-400 hover:text-white transition-all" data-section="settings">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-500/15 text-slate-400 text-base">⚙️</span>
+            Settings
+          </button>
+        </nav>
+
+        <!-- Admin footer -->
+        <div class="border-t border-white/10 p-4">
+          <div class="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-3">
+            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-blue-400 text-sm font-bold text-white">
+              <span id="sidebarAdminAvatar">A</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p id="sidebarAdminName" class="text-sm font-semibold text-white truncate">Admin</p>
+              <p id="sidebarAdminRole" class="text-[11px] text-slate-500">Super Admin</p>
+            </div>
+            <button onclick="adminLogout()" class="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-slate-400 hover:text-rose-300 hover:border-rose-400/30 transition" title="Logout">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== MAIN CONTENT ===== -->
+      <main id="mainContent" class="relative min-h-screen lg:ml-[280px] p-4 sm:p-6 lg:p-8">
+        <!-- Top bar -->
+        <header class="mb-8 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="lg:hidden rounded-full border border-white/10 p-2 text-slate-400 hover:text-white transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+            </button>
+            <div>
+              <h2 id="currentSectionTitle" class="text-xl font-bold text-white">Dashboard</h2>
+              <p id="currentSectionSubtitle" class="text-sm text-slate-500">Admin overview at a glance</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="navigateTo('notifications')" class="relative rounded-full border border-white/10 p-2 text-slate-400 hover:text-white transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+              <span id="topAdminNotifBadge" class="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white hidden">0</span>
+            </button>
+            <div class="flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-sm text-slate-300">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-blue-400 text-[10px] font-bold text-white">A</span>
+              <span id="topBarAdminName">Admin</span>
+              <span class="text-slate-600">|</span>
+              <span class="text-xs text-purple-400 font-medium">Super Admin</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ===== SECTION: Dashboard (Overview) ===== -->
+        <section id="section-dashboard" class="admin-section space-y-6">
+          <!-- Stat Cards -->
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-slate-400">Total Vehicles</p>
+                  <p id="statTotalVehicles" class="mt-1 text-3xl font-bold text-white">0</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-2xl">🚗</div>
+              </div>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-slate-400">Available</p>
+                  <p id="statAvailableVehicles" class="mt-1 text-3xl font-bold text-emerald-300">0</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-2xl">✅</div>
+              </div>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-slate-400">Booked</p>
+                  <p id="statBookedVehicles" class="mt-1 text-3xl font-bold text-amber-300">0</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl">📋</div>
+              </div>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-slate-400">Total Revenue</p>
+                  <p id="statTotalRevenue" class="mt-1 text-3xl font-bold text-cyan-300">₹0</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-2xl">💰</div>
+              </div>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm text-slate-400">Pending Requests</p>
+                  <p id="statPendingRequests" class="mt-1 text-3xl font-bold text-rose-300">0</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-2xl">⏳</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick actions & recent bookings -->
+          <div class="grid gap-6 xl:grid-cols-2">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Quick Actions</h3>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <button onclick="navigateTo('vehicles')" class="rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-left hover:border-blue-400/30 hover:bg-blue-500/5 transition">
+                  <span class="text-2xl block mb-2">🚗</span>
+                  <p class="text-sm font-semibold text-white">Add Vehicle</p>
+                  <p class="text-xs text-slate-400 mt-1">Add a new vehicle to fleet</p>
+                </button>
+                <button onclick="navigateTo('bookings')" class="rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-left hover:border-cyan-400/30 hover:bg-cyan-500/5 transition">
+                  <span class="text-2xl block mb-2">📋</span>
+                  <p class="text-sm font-semibold text-white">View Bookings</p>
+                  <p class="text-xs text-slate-400 mt-1">Manage all bookings</p>
+                </button>
+                <button onclick="navigateTo('users')" class="rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-left hover:border-emerald-400/30 hover:bg-emerald-500/5 transition">
+                  <span class="text-2xl block mb-2">👥</span>
+                  <p class="text-sm font-semibold text-white">Manage Users</p>
+                  <p class="text-xs text-slate-400 mt-1">View registered users</p>
+                </button>
+                <button onclick="navigateTo('revenue')" class="rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-left hover:border-yellow-400/30 hover:bg-yellow-500/5 transition">
+                  <span class="text-2xl block mb-2">💰</span>
+                  <p class="text-sm font-semibold text-white">Revenue</p>
+                  <p class="text-xs text-slate-400 mt-1">View revenue analytics</p>
+                </button>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Latest Bookings</h3>
+                <button onclick="navigateTo('bookings')" class="text-sm text-blue-400 hover:text-blue-300 transition">View all</button>
+              </div>
+              <div id="latestBookingsList" class="space-y-3 max-h-[320px] overflow-y-auto">
+                <div class="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-4 text-center text-sm text-slate-500">No bookings yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini charts row -->
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="glass-card rounded-2xl p-5">
+              <h4 class="text-sm font-semibold text-white mb-3">Revenue (This Month)</h4>
+              <div class="chart-container" style="height:180px">
+                <canvas id="miniRevenueChart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <h4 class="text-sm font-semibold text-white mb-3">Booking Status</h4>
+              <div class="chart-container" style="height:180px">
+                <canvas id="miniBookingStatusChart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <h4 class="text-sm font-semibold text-white mb-3">Vehicle Distribution</h4>
+              <div class="chart-container" style="height:180px">
+                <canvas id="miniVehicleDistChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Vehicles Management ===== -->
+        <section id="section-vehicles" class="admin-section hidden space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-400">Management</p>
+              <h2 class="text-2xl font-bold text-white">Vehicle Fleet</h2>
+            </div>
+            <button onclick="openVehicleModal()" class="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 hover:opacity-90 transition">
+              + Add Vehicle
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap gap-3">
+            <input id="vehicleSearchInput" type="text" placeholder="Search vehicles..." class="auth-input rounded-2xl px-4 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 w-full sm:w-64" oninput="filterVehiclesTable()" />
+            <select id="vehicleTypeFilter" class="auth-input rounded-2xl px-4 py-2.5 text-sm text-white outline-none" onchange="filterVehiclesTable()">
+              <option value="All">All Types</option>
+              <option value="Hatchback">Hatchback</option>
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Luxury">Luxury</option>
+              <option value="Bike">Bike</option>
+            </select>
+            <select id="vehicleStatusFilter" class="auth-input rounded-2xl px-4 py-2.5 text-sm text-white outline-none" onchange="filterVehiclesTable()">
+              <option value="All">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Rented">Rented</option>
+              <option value="Limited">Limited</option>
+              <option value="Priority">Priority</option>
+            </select>
+          </div>
+
+          <!-- Vehicles Table -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Brand</th>
+                    <th>Type</th>
+                    <th>Price/Day</th>
+                    <th>Status</th>
+                    <th>Rating</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vehiclesTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Bookings Management ===== -->
+        <section id="section-bookings" class="admin-section hidden space-y-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-400">Management</p>
+            <h2 class="text-2xl font-bold text-white">All Bookings</h2>
+          </div>
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Vehicle</th>
+                    <th>Pickup</th>
+                    <th>Return</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Users Management ===== -->
+        <section id="section-users" class="admin-section hidden space-y-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-emerald-400">Management</p>
+            <h2 class="text-2xl font-bold text-white">Registered Users</h2>
+          </div>
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Display Name</th>
+                    <th>Membership</th>
+                    <th>Joined</th>
+                    <th>Bookings</th>
+                    <th>Total Spent</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Waitlist Management ===== -->
+        <section id="section-waitlist" class="admin-section hidden space-y-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-amber-400">Queue</p>
+            <h2 class="text-2xl font-bold text-white">Priority Waitlist</h2>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">Total Waitlisted</p>
+              <p id="waitlistTotalCount" class="mt-1 text-3xl font-bold text-white">0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">VIP Requests</p>
+              <p id="waitlistVipCount" class="mt-1 text-3xl font-bold text-fuchsia-300">0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">Avg Wait Time</p>
+              <p id="waitlistAvgTime" class="mt-1 text-3xl font-bold text-cyan-300">0m</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-white">Waitlist Queue</h3>
+              <button onclick="clearWaitlist()" class="rounded-full border border-white/10 px-4 py-1.5 text-xs text-slate-400 hover:text-rose-300 transition">Clear All</button>
+            </div>
+            <div id="waitlistQueue" class="space-y-3">
+              <div class="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-6 text-center text-sm text-slate-500">No waitlist entries.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Reviews Management ===== -->
+        <section id="section-reviews" class="admin-section hidden space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-[0.3em] text-rose-400">Management</p>
+              <h2 class="text-2xl font-bold text-white">Customer Reviews</h2>
+            </div>
+            <button onclick="openReviewModal()" class="rounded-full bg-gradient-to-r from-rose-500 to-pink-400 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-500/20 hover:opacity-90 transition">
+              + Add Review
+            </button>
+          </div>
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewsTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Revenue ===== -->
+        <section id="section-revenue" class="admin-section hidden space-y-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-yellow-400">Financials</p>
+            <h2 class="text-2xl font-bold text-white">Revenue Dashboard</h2>
+          </div>
+          <!-- Revenue stat cards -->
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">Total Revenue</p>
+              <p id="revTotalRevenue" class="mt-1 text-3xl font-bold text-cyan-300">₹0</p>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">This Month</p>
+              <p id="revMonthlyRevenue" class="mt-1 text-3xl font-bold text-white">₹0</p>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">Avg Booking Value</p>
+              <p id="revAvgBooking" class="mt-1 text-3xl font-bold text-white">₹0</p>
+            </div>
+            <div class="stat-card glass-card rounded-2xl p-5">
+              <p class="text-sm text-slate-400">Pending Payments</p>
+              <p id="revPending" class="mt-1 text-3xl font-bold text-amber-300">₹0</p>
+            </div>
+          </div>
+          <!-- Revenue Chart -->
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-lg font-semibold text-white mb-4">Monthly Revenue Trend</h3>
+            <div class="chart-container" style="height:300px">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Analytics ===== -->
+        <section id="section-analytics" class="admin-section hidden space-y-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-indigo-400">Insights</p>
+            <h2 class="text-2xl font-bold text-white">Analytics</h2>
+          </div>
+          <div class="grid gap-6 xl:grid-cols-2">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Monthly Revenue</h3>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400 text-sm">📈</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="analyticsRevenueChart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Most Booked Vehicles</h3>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 text-sm">🏆</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="mostBookedChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="grid gap-6 xl:grid-cols-2">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Vehicle Category Distribution</h3>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/15 text-purple-400 text-sm">🍩</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="categoryDistChart"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Latest Bookings</h3>
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-400 text-sm">📋</span>
+              </div>
+              <div id="latestBookingsAnalytics" class="space-y-3 max-h-[300px] overflow-y-auto">
+                <div class="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-4 text-center text-sm text-slate-500">No bookings yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Notifications ===== -->
+        <section id="section-notifications" class="admin-section hidden space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-[0.3em] text-pink-400">Alerts</p>
+              <h2 class="text-2xl font-bold text-white">Admin Notifications</h2>
+            </div>
+            <button onclick="adminMarkAllNotifsRead()" class="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-400 hover:text-white transition">Mark All Read</button>
+          </div>
+          <div id="adminNotificationsList" class="space-y-3">
+            <div class="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-8 text-center">
+              <span class="text-4xl block mb-3">🔔</span>
+              <p class="text-slate-400 font-medium">No notifications yet</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SECTION: Settings ===== -->
+        <section id="section-settings" class="admin-section hidden space-y-6">
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-6">Admin Settings</h3>
+            <div class="space-y-6">
+              <div>
+                <label class="mb-2 block text-sm font-medium text-slate-300">Change Admin Password</label>
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <input id="settingsCurrentAdminPw" type="password" class="auth-input rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="Current password" />
+                  <input id="settingsNewAdminPw" type="password" minlength="6" class="auth-input rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="New password" />
+                  <button onclick="changeAdminPassword()" class="rounded-2xl bg-gradient-to-r from-purple-500 to-blue-400 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 hover:opacity-90 transition">Update Password</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-white">Email Notifications</p>
+                  <p class="text-xs text-slate-500">Receive admin notification emails</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="adminEmailNotifs" class="sr-only peer" checked />
+                  <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-500 peer-checked:to-blue-400"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-6 border border-rose-500/20">
+            <h3 class="text-lg font-semibold text-rose-300 mb-4">Danger Zone</h3>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-white">Reset All Data</p>
+                  <p class="text-xs text-slate-500">Clear all bookings, users, and vehicle data</p>
+                </div>
+                <button onclick="resetAllData()" class="rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-500/20 hover:opacity-90 transition">Reset Data</button>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-white">Clear All Notifications</p>
+                  <p class="text-xs text-slate-500">Remove all admin notifications</p>
+                </div>
+                <button onclick="clearAdminNotifs()" class="rounded-2xl border border-rose-500/30 px-5 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/10 transition">Clear Notifications</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ===== VEHICLE MODAL (Add/Edit) ===== -->
+    <div id="vehicleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 px-4 py-6 backdrop-blur-xl">
+      <div class="w-full max-w-lg rounded-[2rem] border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-purple-500/10 backdrop-blur-2xl">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-400">Vehicle</p>
+            <h2 id="vehicleModalTitle" class="mt-1 text-2xl font-semibold text-white">Add Vehicle</h2>
+          </div>
+          <button onclick="closeVehicleModal()" class="rounded-full border border-white/10 p-2 text-slate-300 hover:text-white transition">✕</button>
+        </div>
+        <form id="vehicleForm" class="space-y-4">
+          <input type="hidden" id="vehicleFormId" value="" />
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Vehicle Name</label>
+              <input id="vfName" type="text" required class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. Swift" />
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Brand</label>
+              <input id="vfBrand" type="text" required class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. Maruti Suzuki" />
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Type</label>
+              <select id="vfType" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none">
+                <option value="Hatchback">Hatchback</option>
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Luxury">Luxury</option>
+                <option value="Bike">Bike</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Price per Day (₹)</label>
+              <input id="vfPrice" type="number" required min="500" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. 1800" />
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Status</label>
+              <select id="vfStatus" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none">
+                <option value="Available">Available</option>
+                <option value="Rented">Rented</option>
+                <option value="Limited">Limited</option>
+                <option value="Priority">Priority</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Rating</label>
+              <input id="vfRating" type="number" step="0.1" min="1" max="5" value="4.5" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" />
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Fuel</label>
+              <select id="vfFuel" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none">
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Transmission</label>
+              <select id="vfTransmission" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none">
+                <option value="Manual">Manual</option>
+                <option value="Automatic">Automatic</option>
+                <option value="CVT">CVT</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Seats</label>
+              <input id="vfSeats" type="number" min="1" max="10" value="5" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none" />
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Mileage</label>
+              <input id="vfMileage" type="text" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. 22 km/l" />
+            </div>
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button type="submit" class="flex-1 rounded-2xl bg-gradient-to-r from-blue-500 to-cyan-400 py-3 font-semibold text-white shadow-lg shadow-blue-500/30 transition hover:opacity-90">Save Vehicle</button>
+            <button type="button" onclick="closeVehicleModal()" class="rounded-2xl border border-white/10 bg-slate-800/70 px-5 py-3 font-semibold text-slate-200 transition hover:bg-slate-700">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== REVIEW MODAL (Add/Edit) ===== -->
+    <div id="reviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 px-4 py-6 backdrop-blur-xl">
+      <div class="w-full max-w-lg rounded-[2rem] border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-rose-500/10 backdrop-blur-2xl">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-rose-400">Review</p>
+            <h2 id="reviewModalTitle" class="mt-1 text-2xl font-semibold text-white">Add Review</h2>
+          </div>
+          <button onclick="closeReviewModal()" class="rounded-full border border-white/10 p-2 text-slate-300 hover:text-white transition">✕</button>
+        </div>
+        <form id="reviewForm" class="space-y-4">
+          <input type="hidden" id="reviewFormId" value="" />
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Customer Name</label>
+              <input id="rfName" type="text" required class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. Aarav K." />
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-300">Role</label>
+              <input id="rfRole" type="text" required class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. Business Traveler" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-medium text-slate-300">Review Quote</label>
+            <textarea id="rfQuote" rows="3" required class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="Customer review text..."></textarea>
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-medium text-slate-300">Status</label>
+            <select id="rfStatus" class="auth-input w-full rounded-2xl px-4 py-3 text-white outline-none">
+              <option value="Published">Published</option>
+              <option value="Pending">Pending</option>
+              <option value="Hidden">Hidden</option>
+            </select>
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button type="submit" class="flex-1 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-400 py-3 font-semibold text-white shadow-lg shadow-rose-500/30 transition hover:opacity-90">Save Review</button>
+            <button type="button" onclick="closeReviewModal()" class="rounded-2xl border border-white/10 bg-slate-800/70 px-5 py-3 font-semibold text-slate-200 transition hover:bg-slate-700">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+<script src="admin.js?v=20260218c"></script>
+  </body>
+</html>
+

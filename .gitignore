@@ -1,0 +1,15 @@
+# Ignore build artifacts and local editor settings
+backend/build/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.log
+*.cache
+*.tmp
+*.user
+*.suo
+*.DS_Store
+Thumbs.db
+.vscode/
