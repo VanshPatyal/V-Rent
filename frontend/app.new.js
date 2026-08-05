@@ -127,6 +127,7 @@ function renderNav() {
           <a href="#contact" class="transition hover:text-white">Contact</a>
         </nav>
         <div class="hidden items-center gap-3 md:flex">
+          <a href="admin.html" class="rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-purple-400 hover:text-white">Admin</a>
           <a href="dashboard.html" class="rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-blue-400 hover:text-white">Login</a>
           <a href="dashboard.html" class="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-500/30 transition hover:opacity-90">Register</a>
         </div>
@@ -140,7 +141,7 @@ function renderNav() {
         <div class="flex flex-col gap-3 text-sm font-medium text-slate-300">
           <a href="#home" class="transition hover:text-white">Home</a>
           <a href="#vehicles" class="transition hover:text-white">Vehicles</a>
-          <a href="dashboard.html" class="transition hover:text-white">Dashboard</a>
+          <a href="admin.html" class="transition hover:text-white">Admin</a>
           <a href="#about" class="transition hover:text-white">About</a>
           <a href="#contact" class="transition hover:text-white">Contact</a>
           <a href="dashboard.html" class="rounded-full border border-white/10 px-3 py-2 text-center text-white">Login</a>
