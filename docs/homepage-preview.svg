@@ -1,0 +1,59 @@
+<svg width="1200" height="760" viewBox="0 0 1200 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#060816"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="86" fill="#0B1220"/>
+  <circle cx="50" cy="43" r="10" fill="#60A5FA"/>
+  <circle cx="80" cy="43" r="10" fill="#A78BFA"/>
+  <circle cx="110" cy="43" r="10" fill="#34D399"/>
+  <text x="785" y="52" fill="#E2E8F0" font-family="Arial, sans-serif" font-size="20" font-weight="700">V-Rent</text>
+  <text x="956" y="52" fill="#94A3B8" font-family="Arial, sans-serif" font-size="16">Catalog</text>
+  <text x="1036" y="52" fill="#94A3B8" font-family="Arial, sans-serif" font-size="16">Dashboard</text>
+  <text x="1120" y="52" fill="#94A3B8" font-family="Arial, sans-serif" font-size="16">Admin</text>
+
+  <rect x="90" y="150" width="1020" height="220" rx="28" fill="#111827" stroke="#1E293B"/>
+  <text x="125" y="205" fill="#93C5FD" font-family="Arial, sans-serif" font-size="17" font-weight="700">PREMIUM SELF-DRIVE</text>
+  <text x="125" y="270" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="52" font-weight="800">Drive smarter.</text>
+  <text x="125" y="324" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="52" font-weight="800">Rent better.</text>
+  <text x="125" y="358" fill="#94A3B8" font-family="Arial, sans-serif" font-size="20">Luxury cars, SUVs, and bikes for premium journeys across India.</text>
+  <rect x="125" y="393" width="168" height="52" rx="26" fill="url(#accent)"/>
+  <text x="209" y="426" text-anchor="middle" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="20" font-weight="700">Book a ride</text>
+
+  <rect x="750" y="190" width="280" height="160" rx="26" fill="#0B1220" stroke="#1E293B"/>
+  <rect x="790" y="220" width="200" height="90" rx="16" fill="#0F172A" stroke="#38BDF8"/>
+  <rect x="810" y="242" width="120" height="14" rx="7" fill="#60A5FA"/>
+  <rect x="810" y="268" width="150" height="14" rx="7" fill="#A78BFA"/>
+  <rect x="810" y="294" width="90" height="14" rx="7" fill="#34D399"/>
+
+  <rect x="90" y="420" width="310" height="210" rx="26" fill="#111827" stroke="#1E293B"/>
+  <text x="120" y="475" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="28" font-weight="700">Featured vehicle</text>
+  <rect x="120" y="500" width="180" height="90" rx="18" fill="#0B1220" stroke="#60A5FA"/>
+  <rect x="320" y="510" width="50" height="22" rx="11" fill="#34D399"/>
+  <text x="345" y="526" text-anchor="middle" fill="#062B18" font-family="Arial, sans-serif" font-size="12" font-weight="700">Ready</text>
+  <text x="120" y="618" fill="#E2E8F0" font-family="Arial, sans-serif" font-size="20" font-weight="700">Mercedes GLC</text>
+  <text x="260" y="618" fill="#93C5FD" font-family="Arial, sans-serif" font-size="20" font-weight="700">₹4,999/day</text>
+
+  <rect x="445" y="420" width="310" height="210" rx="26" fill="#111827" stroke="#1E293B"/>
+  <text x="475" y="475" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="28" font-weight="700">Booking summary</text>
+  <rect x="475" y="500" width="250" height="18" rx="9" fill="#1E293B"/>
+  <rect x="475" y="532" width="200" height="18" rx="9" fill="#1E293B"/>
+  <rect x="475" y="564" width="175" height="18" rx="9" fill="#1E293B"/>
+  <rect x="475" y="596" width="164" height="18" rx="9" fill="#1E293B"/>
+
+  <rect x="800" y="420" width="310" height="210" rx="26" fill="#111827" stroke="#1E293B"/>
+  <text x="830" y="475" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="28" font-weight="700">Waitlist status</text>
+  <circle cx="860" cy="535" r="26" fill="#60A5FA" fill-opacity="0.24"/>
+  <text x="860" y="542" text-anchor="middle" fill="#93C5FD" font-family="Arial, sans-serif" font-size="24" font-weight="700">3</text>
+  <text x="920" y="530" fill="#E2E8F0" font-family="Arial, sans-serif" font-size="22" font-weight="700">Current queue</text>
+  <text x="920" y="558" fill="#94A3B8" font-family="Arial, sans-serif" font-size="18">Position: #2</text>
+  <text x="920" y="586" fill="#94A3B8" font-family="Arial, sans-serif" font-size="18">Est. wait: 1h 25m</text>
+</svg>

@@ -1,74 +1,96 @@
 # V-Rent
 
-V-Rent is a premium self-drive vehicle rental platform built as a demo web application for booking vehicles, managing waitlists, and simulating an admin dashboard for a rental business.
+<div align="center">
 
-It combines a polished static frontend with a lightweight C++ backend so the app can showcase a realistic rental flow without requiring a full production database setup.
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%2F%20JS-38bdf8?style=for-the-badge&logo=html5&logoColor=white" alt="Frontend badge" />
+  <img src="https://img.shields.io/badge/Backend-C%2B%2B%20Crow-ef4444?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="Backend badge" />
+  <img src="https://img.shields.io/badge/Deploy-GitHub%20Pages-111827?style=for-the-badge&logo=githubactions&logoColor=white" alt="Deploy badge" />
+  <img src="https://img.shields.io/badge/License-Demo-green?style=for-the-badge" alt="License badge" />
 
-## Live Demo
+  <h3>Premium self-drive rental booking and admin operations demo</h3>
+</div>
 
-The frontend is deployed through GitHub Pages and is available here:
+V-Rent is a premium self-drive vehicle rental platform that simulates a modern rental business workflow: customers browse vehicles, submit requests, and get waitlist updates when a car is unavailable; admins manage bookings and view dashboard insights in a demo portal.
 
-https://VanshPatyal.github.io/V-Rent/
+It combines a polished frontend experience with a lightweight C++ backend and a database-ready schema so the project can be run locally and understood end-to-end without needing a full production stack.
 
-Local demo links (when the project is running on your machine):
-- Frontend: [http://localhost:8000/](http://localhost:8000/)
-- Admin portal: [http://localhost:8000/admin.html](http://localhost:8000/admin.html)
-- Backend API: [http://localhost:18080/waitlist](http://localhost:18080/waitlist)
+## Live demo
 
-Admin login credentials for the demo portal:
+- GitHub Pages: https://VanshPatyal.github.io/V-Rent/
+- Local frontend: [http://localhost:8000/](http://localhost:8000/)
+- Local admin portal: [http://localhost:8000/admin.html](http://localhost:8000/admin.html)
+- Local backend API: [http://localhost:18080/waitlist](http://localhost:18080/waitlist)
+
+Demo admin credentials:
 - Username: `admin`
 - Password: `admin123`
 
-## System Architecture
+## How the app works
+
+1. A user visits the landing page and browses vehicles in the catalog.
+2. The frontend collects booking details such as user info, dates, and preferred vehicle.
+3. The booking request is sent to the Crow backend over HTTP.
+4. The backend checks vehicle availability and either confirms the booking or places the user into the priority waitlist.
+5. The admin portal can review the queue, manage vehicle states, and monitor operational data.
+6. The project uses demo data and in-memory waitlist logic to simulate real-world rental and queue behavior.
 
 ```mermaid
 flowchart LR
-    User[Customer / Guest User] --> FE[Frontend (HTML, CSS, JS)]
-    FE --> Book[Booking Form and Catalog UI]
-    FE --> Admin[Admin Portal]
-
-    Book --> API[Backend API (Crow + C++)]
-    Admin --> API
-
-    API --> Queue[Priority Waitlist Engine]
-    API --> Rules[Availability Rules]
-    API --> Res[Booking Response JSON]
-
-    Queue --> Storage[(In-memory queue state)]
-    Rules --> Storage
-
-    subgraph DataLayer[Data Layer]
-        DB[(MySQL-ready schema)]
-        Mock[(Demo vehicle inventory)]
-    end
-
-    API --> Mock
-    DB --> API
-
-    FE --> Browser[Browser Localhost: 8000]
-    API --> Port[Localhost: 18080]
+    User[Customer] --> Frontend[Frontend UI]
+    Frontend --> Catalog[Catalog + Booking Form]
+    Catalog --> API[Backend API
+    Crow + C++]
+    API --> Availability[Availability Check]
+    Availability --> Confirm[Confirmed Booking]
+    Availability --> Waitlist[Priority Waitlist]
+    Waitlist --> Admin[Admin Dashboard]
+    Admin --> Data[(MySQL-ready schema / demo data)]
 ```
 
-This architecture keeps the customer experience lightweight while simulating real rental booking logic, waitlist prioritization, and admin control in a single demo project.
+## System architecture
 
-## Project Overview
+A static image version is included for viewers that do not render Mermaid.
 
-V-Rent provides a complete customer journey for a modern mobility startup:
-- Browse premium vehicles, SUVs, and bikes
-- View pricing and availability
-- Submit a booking request
-- Handle waitlist logic when a car is already occupied
-- Access an admin dashboard to review bookings and operations
-- Use demo data to simulate a real rental workflow
+![V-Rent system architecture](docs/system-architecture.svg)
 
-## Tech Stack
+## Screenshots
+
+These preview cards show the product look-and-feel for the app and admin workspace.
+
+<div align="center">
+  <img src="docs/homepage-preview.svg" width="900" alt="V-Rent homepage preview" />
+  <img src="docs/admin-preview.svg" width="900" alt="V-Rent admin preview" />
+</div>
+
+## Features
+
+### Customer experience
+- Premium landing page and vehicle browsing experience
+- Booking forms with trip metadata and pricing summary
+- Waitlist tracking for unavailable vehicles
+- Real-time queue position and estimated wait time
+- Responsive, modern interface for a rental brand
+
+### Admin experience
+- Secure admin login flow
+- Dashboard for bookings, users, reviews, and notifications
+- Vehicle monitoring and operational controls
+- Demo analytics panel for business insights
+
+### Backend capabilities
+- HTTP API built with Crow in C++
+- Booking submission route and status handling
+- Priority-based queue simulation for demand spikes
+- Cool demonstration of data structures in a real application flow
+
+## Tech stack
 
 - Frontend: HTML, CSS, JavaScript, Tailwind CSS
 - Backend: C++ with the Crow web framework
-- Database: MySQL-compatible schema draft for rental data
+- Data layer: MySQL-ready SQL schema and demo inventory logic
 - Deployment: GitHub Pages + GitHub Actions
 
-## Repository Structure
+## Repository structure
 
 ```text
 V-Rent/
@@ -82,6 +104,10 @@ V-Rent/
 │   └── main.cpp
 ├── database/
 │   └── schema.sql
+├── docs/
+│   ├── admin-preview.svg
+│   ├── homepage-preview.svg
+│   └── system-architecture.svg
 ├── frontend/
 │   ├── admin.html
 │   ├── admin.js
@@ -100,29 +126,7 @@ V-Rent/
 └── catalog.js
 ```
 
-## Features
-
-### Customer-facing experience
-- Modern landing page for premium vehicle rentals
-- Vehicle catalog and filtering experience
-- Booking form with pickup, return, and member details
-- Real-time waitlist status for unavailable cars
-- Booking summary and pricing details
-
-### Admin experience
-- Secure admin login screen
-- Dashboard for booking and customer management
-- Vehicle availability tracking
-- Notifications and review panels
-- Demo analytics and operational data
-
-### Backend logic
-- C++ HTTP server using Crow
-- Booking endpoint for customer submissions
-- Waitlist API to track how many users are queued for a car
-- Priority-based queue simulation for rental demand
-
-## Local Setup
+## Local development
 
 ### 1. Clone the repository
 
@@ -131,22 +135,18 @@ git clone https://github.com/VanshPatyal/V-Rent.git
 cd V-Rent
 ```
 
-### 2. Run the frontend locally
-
-A simple local server is recommended so the browser can load assets correctly.
+### 2. Run the frontend
 
 ```bash
 cd frontend
 python -m http.server 8000
 ```
 
-Then open:
-- `http://localhost:8000/` for the landing page
-- `http://localhost:8000/admin.html` for the admin panel
+Open any of these in the browser:
+- `http://localhost:8000/`
+- `http://localhost:8000/admin.html`
 
-### 3. Run the backend locally
-
-The backend is built with CMake:
+### 3. Run the backend
 
 ```bash
 cd backend
@@ -155,10 +155,10 @@ cmake --build build
 ./build/backend_server
 ```
 
-The server starts on port `18080` and exposes the following endpoints:
-- `GET /waitlist` — list all active waitlists
-- `GET /waitlist/<car_id>` — check one vehicle's queue
-- `POST /book` — submit a booking request
+The server runs on port `18080` and provides endpoints such as:
+- `GET /waitlist` — all active waitlists
+- `GET /waitlist/<car_id>` — one vehicle's queue
+- `POST /book` — booking request submission
 
 Example:
 
@@ -170,15 +170,15 @@ curl http://localhost:18080/waitlist
 
 The project includes a starter SQL schema in `database/schema.sql`.
 
-It defines basic rental entities such as users and vehicles, and can be used as a foundation for a real MySQL-backed implementation.
+It is a good base for a future MySQL-backed implementation and defines core rental entities such as users and vehicles.
 
 ## Deployment
 
-The workflow in `.github/workflows/pages.yml` automatically deploys the `frontend/` folder to GitHub Pages whenever changes are pushed to the `main` branch.
+The GitHub Actions workflow in `.github/workflows/pages.yml` automatically deploys the `frontend/` directory to GitHub Pages when code is pushed to `main`.
 
 ## Notes
 
-This project is structured as a functional demo and learning project. The backend uses in-memory waitlist logic and mock booking availability rules for demonstration purposes, while the SQL schema provides the next step toward integrating a persistent database.
+This project is best understood as a functional demo and learning project. The backend uses in-memory queue logic and mock availability data to represent a realistic rental workflow without requiring a full production database.
 
 ## License
 
