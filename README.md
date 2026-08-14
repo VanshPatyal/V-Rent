@@ -10,9 +10,46 @@ The frontend is deployed through GitHub Pages and is available here:
 
 https://VanshPatyal.github.io/V-Rent/
 
+Local demo links (when the project is running on your machine):
+- Frontend: [http://localhost:8000/](http://localhost:8000/)
+- Admin portal: [http://localhost:8000/admin.html](http://localhost:8000/admin.html)
+- Backend API: [http://localhost:18080/waitlist](http://localhost:18080/waitlist)
+
 Admin login credentials for the demo portal:
 - Username: `admin`
 - Password: `admin123`
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    User[Customer / Guest User] --> FE[Frontend (HTML, CSS, JS)]
+    FE --> Book[Booking Form and Catalog UI]
+    FE --> Admin[Admin Portal]
+
+    Book --> API[Backend API (Crow + C++)]
+    Admin --> API
+
+    API --> Queue[Priority Waitlist Engine]
+    API --> Rules[Availability Rules]
+    API --> Res[Booking Response JSON]
+
+    Queue --> Storage[(In-memory queue state)]
+    Rules --> Storage
+
+    subgraph DataLayer[Data Layer]
+        DB[(MySQL-ready schema)]
+        Mock[(Demo vehicle inventory)]
+    end
+
+    API --> Mock
+    DB --> API
+
+    FE --> Browser[Browser Localhost: 8000]
+    API --> Port[Localhost: 18080]
+```
+
+This architecture keeps the customer experience lightweight while simulating real rental booking logic, waitlist prioritization, and admin control in a single demo project.
 
 ## Project Overview
 
